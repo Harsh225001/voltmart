@@ -1,14 +1,13 @@
 import express from "express";
 import path from "path";
-import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
-import { PRODUCTS } from "./src/data/products.js"; // ESM resolution with .js extension for compiled runtime safety
+import { PRODUCTS } from "./src/data/products.js";
 import dotenv from "dotenv";
 
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
@@ -116,29 +115,26 @@ Your Core Guidelines:
 });
 
 // -----------------------------------------------------------------------------
-// Vite Middleware / Static Asset Delivery
+// Static Asset Delivery (Production)
 // -----------------------------------------------------------------------------
 
-async function startServer() {
-  if (process.env.NODE_ENV !== "production") {
-    // Integrate Vite in development mode
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: "spa",
-    });
-    app.use(vite.middlewares);
-  } else {
-    // Deliver compiled static files in production mode
-    const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
-    app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
-    });
-  }
+// Serve compiled static files from the dist directory
+const distPath = path.join(process.cwd(), "dist");
+app.use(express.static(distPath));
 
+// SPA fallback: serve index.html for all non-API routes
+app.get("*", (req, res) => {
+  res.sendFile(path.join(distPath, "index.html"));
+});
+
+// -----------------------------------------------------------------------------
+// Start server (only when run directly, not in Vercel serverless)
+// -----------------------------------------------------------------------------
+if (!process.env.VERCEL) {
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`VoltMart Premium Server is active on http://localhost:${PORT}`);
   });
 }
 
-startServer();
+// Export for Vercel serverless
+export default app;
