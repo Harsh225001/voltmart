@@ -1,0 +1,6 @@
+{
+  "name": "VoltMart",
+  "description": "Premium Indian lifestyle and smart shopping marketplace offering mobiles, gadgets, daily essentials, and custom curated accessories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
