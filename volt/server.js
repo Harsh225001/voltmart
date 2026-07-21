@@ -1,5 +1,6 @@
 import express from "express";
 import path from "path";
+import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
 import { PRODUCTS } from "./src/data/products.js";
 import dotenv from "dotenv";
@@ -119,7 +120,8 @@ Your Core Guidelines:
 // -----------------------------------------------------------------------------
 
 // Serve compiled static files from the dist directory
-const distPath = path.join(process.cwd(), "dist");
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distPath = path.join(__dirname, "dist");
 app.use(express.static(distPath));
 
 // SPA fallback: serve index.html for all non-API routes
